@@ -3,7 +3,7 @@
 let scoreHistory = [];
 let lastRecordTime = 0;
 
-let animationFrameId = null; 
+let animationFrameId = null;
 
 function formatPeak(num) {
     const sign = num > 0 ? '+' : (num < 0 ? '-' : '');
@@ -60,6 +60,8 @@ export function showScoreGraph(durationMs = 1000) {
         peakDot: styles.getPropertyValue('--graph-peak-dot').trim() || '#ffffff'
     };
 
+    const font = styles.getPropertyValue('--graph-font').trim() || '800 12px Nunito, sans-serif';
+
     const ctx = canvas.getContext('2d');
     const dpr = window.devicePixelRatio || 1;
     const width = canvas.clientWidth;
@@ -80,7 +82,7 @@ export function showScoreGraph(durationMs = 1000) {
     });
 
     const maxAbs = Math.max(Math.abs(peakVal), 1000);
-    const usableHalfHeight = midY - 22;
+    const usableHalfHeight = midY - 30;
     const getY = (val) => midY - (val / maxAbs) * usableHalfHeight;
     const getX = (idx) => (idx / (scoreHistory.length - 1)) * width;
 
@@ -131,6 +133,7 @@ export function showScoreGraph(durationMs = 1000) {
         ctx.fill();
 
         // Линия графика
+        ctx.save();
         ctx.beginPath();
         scoreHistory.forEach((val, i) => {
             if (i === 0) ctx.moveTo(getX(i), getY(val));
@@ -144,9 +147,14 @@ export function showScoreGraph(durationMs = 1000) {
         lineGrad.addColorStop(1, colors.negLine);
 
         ctx.strokeStyle = lineGrad;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 3;
         ctx.lineJoin = 'round';
+
+        ctx.shadowColor = peakVal >= 0 ? 'rgba(79, 172, 254, 0.75)' : 'rgba(255, 82, 142, 0.75)';
+        ctx.shadowBlur = 12; // Сила свечения (можно крутить от 8 до 16)
+
         ctx.stroke();
+        ctx.restore();
         ctx.restore();
 
         // Пиковая точка и цифра
@@ -155,20 +163,20 @@ export function showScoreGraph(durationMs = 1000) {
             const label = formatPeak(peakVal);
 
             ctx.beginPath();
-            ctx.arc(peakX, peakY, 4, 0, Math.PI * 2);
+            ctx.arc(peakX, peakY, 4.5, 0, Math.PI * 2);
             ctx.fillStyle = colors.peakDot;
             ctx.fill();
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 2.5;
             ctx.strokeStyle = isPositive ? colors.posLine : colors.negLine;
             ctx.stroke();
 
-            ctx.font = 'bold 12px sans-serif';
+            ctx.font = font;
             const textWidth = ctx.measureText(label).width;
             let textX = peakX;
-            if (textX - textWidth / 2 < 4) textX = textWidth / 2 + 4;
-            if (textX + textWidth / 2 > width - 4) textX = width - textWidth / 2 - 4;
+            if (textX - textWidth / 2 < 8) textX = textWidth / 2 + 8;
+            if (textX + textWidth / 2 > width - 8) textX = width - textWidth / 2 - 8;
 
-            const textY = isPositive ? peakY - 9 : peakY + 18;
+            const textY = isPositive ? peakY - 11 : peakY + 23;
             ctx.textAlign = 'center';
             ctx.fillStyle = isPositive ? colors.posText : colors.negText;
             ctx.fillText(label, textX, textY);
@@ -180,11 +188,16 @@ export function showScoreGraph(durationMs = 1000) {
         const highIdx = Math.min(lowIdx + 1, scoreHistory.length - 1);
         const weight = exactIdx - lowIdx;
         const currentVal = scoreHistory[lowIdx] * (1 - weight) + scoreHistory[highIdx] * weight;
+        const curX = width * progress;
+        const curY = getY(currentVal);
 
         ctx.beginPath();
-        ctx.arc(width * progress, getY(currentVal), 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = currentVal >= 0 ? colors.posText : colors.negText;
+        ctx.arc(curX, curY, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
         ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = currentVal >= 0 ? colors.posLine : colors.negLine;
+        ctx.stroke();
 
         if (rawProgress < 1) {
             animationFrameId = requestAnimationFrame(animate);

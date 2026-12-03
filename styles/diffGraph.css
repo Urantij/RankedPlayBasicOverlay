@@ -1,17 +1,31 @@
 /* ЭТО ВСЁ ВАЙБ КОД, Я НЕ ДЕЛАЛ НИЧО */
 
 #diff-widget {
-  /* Палитра цветов графика */
+  /* Фирменная палитра под цвета игроков osu! lazer */
   --graph-pos-line: #4facfe;
-  --graph-pos-fill: rgba(79, 172, 254, 0.45);
-  --graph-pos-text: #80c4ff;
+  --graph-pos-fill: rgba(79, 172, 254, 0.35);
+  --graph-pos-text: #82c6ff;
 
-  --graph-neg-line: #ff5e62;
-  --graph-neg-fill: rgba(255, 94, 98, 0.45);
-  --graph-neg-text: #ff8a8d;
+  --graph-neg-line: #ff528e;
+  --graph-neg-fill: rgba(255, 82, 142, 0.35);
+  --graph-neg-text: #ff85b0;
 
-  --graph-zero-line: rgba(255, 255, 255, 0.2);
+  --graph-zero-line: rgba(255, 255, 255, 0.15);
   --graph-peak-dot: #ffffff;
+
+  --graph-font: '800 17px "Torus", "Nunito", "Segoe UI", sans-serif';
+
+  /* Стеклянный стиль osu! lazer */
+  background: rgba(24, 22, 34, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+  pointer-events: none;
+  font-family: 'Nunito', sans-serif;
 
   /* Позиция и внешний вид карточки */
   position: absolute;
@@ -20,13 +34,6 @@
   transform: translateY(10px);
   width: 31%;
   height: 42%;
-  background: rgba(20, 22, 30, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
-  padding: 12px 14px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-  box-sizing: border-box;
-  pointer-events: none;
 
   opacity: 0;
   transition: opacity 0.3s ease, transform 0.3s ease;
