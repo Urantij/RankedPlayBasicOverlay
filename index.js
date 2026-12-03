@@ -1,5 +1,7 @@
 // connecting to websocket
 import WebSocketManager from './js/socket.js';
+import { storeScoreDiff, recordScoreDiff, resetScoreGraph, showScoreGraph, hideScoreGraph } from './js/diffGraph.js';
+
 const socket = new WebSocketManager(window.location.host);
 
 const defaultHp = 1000000;
@@ -12,6 +14,8 @@ let rankedStage = -1;
 let scoreChanged = false;
 
 const isHiddenClassName = "is-hidden";
+
+const graphDrawTime = 2000;
 
 // короче, когда стартует новая карта, инфа из лидерборды всё ещё хранит стейт из прошлой карты. нужно как то дождаться её обнуления
 // план такой. когда начинается плей парт карты, не обновлять лидерборд, пока не поймаем 0 0 стейт в памяти, ну или пока не пройдёт 1 секунда (на всякий)
@@ -86,6 +90,25 @@ document.addEventListener("DOMContentLoaded", () => {
   youNameElement = document.getElementById("you-name");
   themNameElement = document.getElementById("them-name");
   everythingElement = document.getElementById("everything");
+
+  // setTimeout(() => {
+
+  //   resetScoreGraph();
+  //   let fakeData = [];
+  //   let diff = 0;
+  //   for (let i = 0; i < 85; i++) {
+  //     diff += (Math.random() - 0.48) * 60000;
+  //     fakeData.push(diff);
+  //   }
+  //   // document.getElementById('diff-widget').classList.add('visible');
+  //   storeScoreDiff(fakeData);
+  //   showScoreGraph(1000);
+
+  //   // setTimeout(() => {
+  //   //   resetScoreGraph();
+  //   // }, 2000)
+
+  // }, 3000);
 
   clear();
 
@@ -335,7 +358,12 @@ function socketDataProcess(data) {
     }
 
     if (data.rankedPlay.stage !== rankedStage) {
+      const oldStage = rankedStage;
       rankedStage = data.rankedPlay.stage;
+
+      if (oldStage === 8) {
+        resetScoreGraph();
+      }
 
       if (rankedStage === 7) {
         unHideElement(everythingElement);
@@ -343,6 +371,11 @@ function socketDataProcess(data) {
         setClean();
       }
       else {
+
+        if (rankedStage === 8) {
+          showScoreGraph(graphDrawTime);
+        }
+
         hideElement(everythingElement);
         updateThings(cache.you, you, pageCounts.you, undefined, 'left');
         updateThings(cache.them, them, pageCounts.them, undefined, 'right');
@@ -382,9 +415,11 @@ function socketDataProcess(data) {
       updateThings(cache.you, you, pageCounts.you, youBoard, 'left');
       updateThings(cache.them, them, pageCounts.them, themBoard, 'right');
 
-      if (scoreChanged) {
+      const newScoreDiff = cache.you.score - cache.them.score;
 
-        const newScoreDiff = cache.you.score - cache.them.score;
+      recordScoreDiff(newScoreDiff);
+
+      if (scoreChanged) {
 
         if (newScoreDiff !== cache.scoreDiff) {
 

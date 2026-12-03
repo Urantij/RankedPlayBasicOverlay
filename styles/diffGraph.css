@@ -1,0 +1,44 @@
+/* ЭТО ВСЁ ВАЙБ КОД, Я НЕ ДЕЛАЛ НИЧО */
+
+#diff-widget {
+  /* Палитра цветов графика */
+  --graph-pos-line: #4facfe;
+  --graph-pos-fill: rgba(79, 172, 254, 0.45);
+  --graph-pos-text: #80c4ff;
+
+  --graph-neg-line: #ff5e62;
+  --graph-neg-fill: rgba(255, 94, 98, 0.45);
+  --graph-neg-text: #ff8a8d;
+
+  --graph-zero-line: rgba(255, 255, 255, 0.2);
+  --graph-peak-dot: #ffffff;
+
+  /* Позиция и внешний вид карточки */
+  position: absolute;
+  top: 2%;
+  left: 25%;
+  transform: translateY(10px);
+  width: 31%;
+  height: 42%;
+  background: rgba(20, 22, 30, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  box-sizing: border-box;
+  pointer-events: none;
+
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+#diff-widget.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#diffCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}

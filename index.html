@@ -10,6 +10,8 @@
   <!--        YOUR STYLES HERE        -->
   <link rel="stylesheet" href="styles/main.css" />
   <link rel="stylesheet" href="styles/odometr.css" />
+
+  <link rel="stylesheet" href="styles/diffGraph.css">
 </head>
 
 <body>
@@ -66,39 +68,16 @@
         </div>
       </div>
     </div>
-
-
-
-
-    <!-- <div class="test-style">
-      <span id="h100"></span>
-      <span>x100</span>
-    </div>
-    <div class="test-style">
-      <span id="h50"></span>
-      <span>x50</span>
-    </div>
-    <div class="test-style">
-      <span id="h0"></span>
-      <span>xMiss</span>
-    </div>
-    <div class="test-style">
-      <span id="pp" class="odometer"></span>
-      <span>pp</span>
-    </div>
-    <div class="test-style">
-      <span id="accuracy"></span>
-      <span>%</span>
-    </div> -->
   </div>
 
-
+  <div id="diff-widget">
+    <canvas id="diffCanvas"></canvas>
+  </div>
 
   <!--        OTHER SCRIPTS        -->
+  <script type="module" src="js/diffGraph.js"></script>
   <script src="js/countUp.js"></script>
   <script src="js/odometr.js"></script>
-
-
 
   <!--        YOUR COUNTER LOGIC FILES        -->
   <script type="module" src="index.js"></script>
