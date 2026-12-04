@@ -1,6 +1,6 @@
 // connecting to websocket
 import WebSocketManager from './js/socket.js';
-import { storeScoreDiff, recordScoreDiff, resetScoreGraph, showScoreGraph, hideScoreGraph } from './js/diffGraph.js';
+import { storeScoreDiff, recordScoreDiff, resetScoreGraph, showScoreGraph, hideScoreGraph, isActiveScoreGraph } from './js/diffGraph.js';
 
 const socket = new WebSocketManager(window.location.host);
 
@@ -292,6 +292,10 @@ function socketDataProcess(data) {
 
       if (everythingElement) {
         hideElement(everythingElement);
+      }
+
+      if (isActiveScoreGraph()) {
+        resetScoreGraph();
       }
 
       clear();

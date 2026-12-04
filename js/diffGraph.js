@@ -13,6 +13,10 @@ function formatPeak(num) {
     return sign + abs;
 }
 
+export function isActiveScoreGraph() {
+    return animationFrameId !== null;
+}
+
 export function storeScoreDiff(diffs) {
     scoreHistory = diffs;
 }
