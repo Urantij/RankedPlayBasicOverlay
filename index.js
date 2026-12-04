@@ -19,7 +19,7 @@ const graphDrawTime = 2000;
 
 // короче, когда стартует новая карта, инфа из лидерборды всё ещё хранит стейт из прошлой карты. нужно как то дождаться её обнуления
 // план такой. когда начинается плей парт карты, не обновлять лидерборд, пока не поймаем 0 0 стейт в памяти, ну или пока не пройдёт 1 секунда (на всякий)
-const cleanTimeout = 1000;
+const cleanTimeout = 5000;
 let waitingForTheCleanState = false;
 let cleanStateResetTimer = undefined;
 
@@ -158,7 +158,7 @@ function clear() {
   pageCounts.you.avatar.style.removeProperty('background-image');
   pageCounts.them.avatar.style.removeProperty('background-image');
 
-  dropClean();
+  dropCleanState();
 
   smallClean();
 }
@@ -202,7 +202,7 @@ function smallClean() {
   }
 }
 
-function setClean() {
+function setCleanState() {
   waitingForTheCleanState = true;
   if (cleanStateResetTimer) {
     clearTimeout(cleanStateResetTimer);
@@ -213,7 +213,7 @@ function setClean() {
   }, cleanTimeout);
 }
 
-function dropClean() {
+function dropCleanState() {
   waitingForTheCleanState = false;
   if (cleanStateResetTimer) {
     clearTimeout(cleanStateResetTimer);
@@ -372,7 +372,7 @@ function socketDataProcess(data) {
       if (rankedStage === 7) {
         unHideElement(everythingElement);
 
-        setClean();
+        setCleanState();
       }
       else {
 
@@ -385,7 +385,7 @@ function socketDataProcess(data) {
         updateThings(cache.them, them, pageCounts.them, undefined, 'right');
         smallClean();
 
-        dropClean();
+        dropCleanState();
       }
     }
 
@@ -409,7 +409,7 @@ function socketDataProcess(data) {
     if (rankedStage === 7) {
       if (waitingForTheCleanState) {
         if (youBoard.score === 0 && themBoard.score === 0) {
-          dropClean();
+          dropCleanState();
         }
         else {
           return;
