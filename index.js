@@ -18,10 +18,10 @@ const isHiddenClassName = "is-hidden";
 const graphDrawTime = 2000;
 
 // короче, когда стартует новая карта, инфа из лидерборды всё ещё хранит стейт из прошлой карты. нужно как то дождаться её обнуления
-// план такой. когда начинается плей парт карты, не обновлять лидерборд, пока не поймаем 0 0 стейт в памяти, ну или пока не пройдёт 1 секунда (на всякий)
-const cleanTimeout = 5000;
+// план такой. когда начинается плей парт карты, ждём скор 0-0 или если скор начнёт меняться
 let waitingForTheCleanState = false;
-let cleanStateResetTimer = undefined;
+/** @type {{ you: number, them: number } | undefined} */
+let cleanStateData = undefined;
 
 // cache values here to prevent constant updating
 const cache = {
@@ -204,21 +204,12 @@ function smallClean() {
 
 function setCleanState() {
   waitingForTheCleanState = true;
-  if (cleanStateResetTimer) {
-    clearTimeout(cleanStateResetTimer);
-  }
-  cleanStateResetTimer = setTimeout(() => {
-    waitingForTheCleanState = false;
-    cleanStateResetTimer = undefined;
-  }, cleanTimeout);
+  cleanStateData = undefined;
 }
 
 function dropCleanState() {
   waitingForTheCleanState = false;
-  if (cleanStateResetTimer) {
-    clearTimeout(cleanStateResetTimer);
-    cleanStateResetTimer = undefined;
-  }
+  cleanStateData = undefined;
 }
 
 /**
@@ -408,7 +399,18 @@ function socketDataProcess(data) {
     // 7 = gameplay
     if (rankedStage === 7) {
       if (waitingForTheCleanState) {
+
         if (youBoard.score === 0 && themBoard.score === 0) {
+          dropCleanState();
+        }
+        else if (cleanStateData === undefined) {
+          cleanStateData = {
+            you: youBoard.score,
+            them: themBoard.score
+          };
+          return;
+        }
+        else if (cleanStateData.you !== youBoard.score || cleanStateData.them !== themBoard.score) {
           dropCleanState();
         }
         else {
