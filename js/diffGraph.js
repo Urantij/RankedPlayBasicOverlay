@@ -5,6 +5,8 @@ let lastRecordTime = 0;
 
 let animationFrameId = null;
 
+let active = false;
+
 function formatPeak(num) {
     const sign = num > 0 ? '+' : (num < 0 ? '-' : '');
     const abs = Math.abs(Math.round(num));
@@ -14,7 +16,7 @@ function formatPeak(num) {
 }
 
 export function isActiveScoreGraph() {
-    return animationFrameId !== null;
+    return active;
 }
 
 export function storeScoreDiff(diffs) {
@@ -50,6 +52,8 @@ export function showScoreGraph(durationMs = 1000) {
     }
 
     widget.classList.add('visible');
+
+    active = true;
 
     // Считываем цвета из CSS-переменных
     const styles = getComputedStyle(widget);
@@ -222,6 +226,8 @@ export function hideScoreGraph() {
 
     const widget = document.getElementById('diff-widget');
     if (widget) widget.classList.remove('visible');
+
+    active = false;
 
     const canvas = document.getElementById('diffCanvas');
     if (canvas) {
